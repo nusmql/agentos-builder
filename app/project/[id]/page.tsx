@@ -2,11 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { CoderPanel } from '@/components/ide/CoderPanel';
 import { FileTree } from '@/components/ide/FileTree';
 import { CodeEditor } from '@/components/ide/CodeEditor';
 import { PreviewChat } from '@/components/ide/PreviewChat';
 import { ModeToggle } from '@/components/ide/ModeToggle';
+import { Button } from '@/components/ui/button';
 import {
   ResizableHandle,
   ResizablePanel,
@@ -24,6 +26,19 @@ export default function ProjectPage() {
   const [fileContent, setFileContent] = useState<string>('');
   const [refreshKey, setRefreshKey] = useState(0);
   const [provider, setProvider] = useState<'anthropic' | 'openai'>('anthropic');
+  const [projectName, setProjectName] = useState<string>('Loading...');
+
+  // Fetch project details
+  useEffect(() => {
+    fetch(`/api/project/${projectId}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.name) {
+          setProjectName(data.name);
+        }
+      })
+      .catch(() => setProjectName('Project'));
+  }, [projectId]);
 
   // Load file content when selected
   useEffect(() => {
@@ -47,7 +62,16 @@ export default function ProjectPage() {
     <div className="h-screen flex flex-col">
       {/* Header */}
       <header className="h-14 border-b border-border px-4 flex items-center justify-between">
-        <h1 className="font-semibold">Project</h1>
+        <div className="flex items-center gap-2">
+          <Link href="/">
+            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+              <span className="text-lg">&lt;</span>
+            </Button>
+          </Link>
+          <h1 className="font-semibold truncate max-w-[300px]" title={projectName}>
+            {projectName}
+          </h1>
+        </div>
         <div className="flex items-center gap-4">
           <select
             value={provider}
