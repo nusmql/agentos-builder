@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useChat } from 'ai/react';
-import type { Message } from 'ai';
+import { type Message } from 'ai';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';

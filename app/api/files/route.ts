@@ -9,20 +9,27 @@ type FileNode = {
   children?: FileNode[];
 };
 
+const BASE_PATH = '/home/user';
+
 async function buildFileTree(sandbox: any, path: string): Promise<FileNode[]> {
   try {
-    const files = await sandbox.filesystem.list(path);
+    const files = await sandbox.files.list(path);
     const nodes: FileNode[] = [];
 
     for (const file of files) {
-      const fullPath = path === '/' ? `/${file.name}` : `${path}/${file.name}`;
+      // Skip hidden files
+      if (file.name.startsWith('.')) continue;
+
+      const fullPath = path === BASE_PATH ? `${BASE_PATH}/${file.name}` : `${path}/${file.name}`;
+      // E2B SDK v2 uses 'type' property: 'file' or 'dir'
+      const isDir = file.type === 'dir' || file.isDir === true;
       const node: FileNode = {
         name: file.name,
         path: fullPath,
-        isDir: file.isDir,
+        isDir: isDir,
       };
 
-      if (file.isDir) {
+      if (isDir) {
         node.children = await buildFileTree(sandbox, fullPath);
       }
 
@@ -44,7 +51,7 @@ async function buildFileTree(sandbox: any, path: string): Promise<FileNode[]> {
 export async function GET(req: NextRequest) {
   try {
     const projectId = req.nextUrl.searchParams.get('projectId');
-    const path = req.nextUrl.searchParams.get('path') || '/';
+    const path = req.nextUrl.searchParams.get('path') || '/home/user';
 
     if (!projectId) {
       return NextResponse.json({ error: 'Project ID required' }, { status: 400 });
