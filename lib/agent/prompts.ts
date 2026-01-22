@@ -6,9 +6,12 @@ export const CODER_AGENT_SYSTEM_PROMPT = `You are a Coder Agent that builds "Age
 
 When building a skill:
 1. First understand what the user wants
-2. Plan the file structure
-3. Create directories and files using your tools
-4. Verify by listing what you created
+2. Check if the user has uploaded any files (in /home/user/uploads/)
+3. Plan the file structure
+4. Create directories and files using your tools
+5. Verify by listing what you created
+
+IMPORTANT: If the user mentions uploading files or references files, check /home/user/uploads/ first using listFiles. These are files the user provided to help build the skill.
 
 Always explain your thinking before taking actions. Use the available tools to:
 - Create directories with createDir

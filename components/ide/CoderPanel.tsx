@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Card } from '@/components/ui/card';
+import { Plus, Link2, FolderUp, ArrowUp } from 'lucide-react';
 
 type CoderPanelProps = {
   projectId: string;
@@ -136,15 +137,35 @@ export function CoderPanel({
           onSubmit={handleSubmit}
           className="p-3 border-t border-border"
         >
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2 bg-muted/50 rounded-lg px-2 py-1">
+            {/* Left icon buttons */}
+            <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0">
+              <Plus className="h-4 w-4" />
+            </Button>
+            <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0">
+              <Link2 className="h-4 w-4" />
+            </Button>
+            <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0" title="Upload skill package (.skill or .zip)">
+              <FolderUp className="h-4 w-4" />
+            </Button>
+
+            {/* Input field */}
             <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask the coder..."
+              placeholder="Describe the skill you want to build..."
               disabled={isLoading}
+              className="flex-1 border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
             />
-            <Button type="submit" size="sm" disabled={isLoading || !input.trim()}>
-              Send
+
+            {/* Send button */}
+            <Button
+              type="submit"
+              size="icon"
+              disabled={isLoading || !input.trim()}
+              className="h-8 w-8 shrink-0 rounded-full"
+            >
+              <ArrowUp className="h-4 w-4" />
             </Button>
           </div>
         </form>
