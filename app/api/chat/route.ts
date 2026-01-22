@@ -36,12 +36,12 @@ export async function POST(req: NextRequest) {
     const tools = createAgentTools(sandbox);
 
     // Stream response
-    const result = streamText({
+    const result = await streamText({
       model,
       system: CODER_AGENT_SYSTEM_PROMPT,
       messages,
       tools,
-      maxSteps: 10, // Allow multiple tool calls
+      maxToolRoundtrips: 10, // Allow multiple tool calls
     });
 
     return result.toDataStreamResponse();

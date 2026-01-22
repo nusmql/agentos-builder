@@ -1,6 +1,6 @@
 import { tool } from 'ai';
 import { z } from 'zod';
-import { Sandbox } from '@e2b/code-interpreter';
+import type { Sandbox } from '@/lib/sandbox/e2b';
 
 export function createAgentTools(sandbox: Sandbox) {
   return {
@@ -9,9 +9,9 @@ export function createAgentTools(sandbox: Sandbox) {
       parameters: z.object({
         path: z.string().describe('Directory path to create, e.g., "scripts" or "assets/images"'),
       }),
-      execute: async ({ path }) => {
+      execute: async ({ path }: { path: string }) => {
         try {
-          await sandbox.filesystem.makeDir(path);
+          await sandbox.files.makeDir(path);
           return { success: true, message: `Created directory: ${path}` };
         } catch (error) {
           return { success: false, message: `Failed to create directory: ${error}` };
@@ -25,9 +25,9 @@ export function createAgentTools(sandbox: Sandbox) {
         path: z.string().describe('File path, e.g., "SKILL.md" or "scripts/main.py"'),
         content: z.string().describe('The content to write to the file'),
       }),
-      execute: async ({ path, content }) => {
+      execute: async ({ path, content }: { path: string; content: string }) => {
         try {
-          await sandbox.filesystem.write(path, content);
+          await sandbox.files.write(path, content);
           return { success: true, message: `Wrote file: ${path}` };
         } catch (error) {
           return { success: false, message: `Failed to write file: ${error}` };
@@ -40,9 +40,9 @@ export function createAgentTools(sandbox: Sandbox) {
       parameters: z.object({
         path: z.string().describe('File path to read'),
       }),
-      execute: async ({ path }) => {
+      execute: async ({ path }: { path: string }) => {
         try {
-          const content = await sandbox.filesystem.read(path);
+          const content = await sandbox.files.read(path);
           return { success: true, content };
         } catch (error) {
           return { success: false, message: `Failed to read file: ${error}` };
@@ -55,10 +55,10 @@ export function createAgentTools(sandbox: Sandbox) {
       parameters: z.object({
         path: z.string().describe('Directory path to list, e.g., "/" or "scripts"'),
       }),
-      execute: async ({ path }) => {
+      execute: async ({ path }: { path: string }) => {
         try {
-          const files = await sandbox.filesystem.list(path);
-          const names = files.map(f => f.name + (f.isDir ? '/' : ''));
+          const files = await sandbox.files.list(path);
+          const names = files.map((f: { name: string; isDir?: boolean }) => f.name + (f.isDir ? '/' : ''));
           return { success: true, files: names };
         } catch (error) {
           return { success: false, message: `Failed to list files: ${error}` };
@@ -71,9 +71,9 @@ export function createAgentTools(sandbox: Sandbox) {
       parameters: z.object({
         path: z.string().describe('File path to delete'),
       }),
-      execute: async ({ path }) => {
+      execute: async ({ path }: { path: string }) => {
         try {
-          await sandbox.filesystem.remove(path);
+          await sandbox.files.remove(path);
           return { success: true, message: `Deleted: ${path}` };
         } catch (error) {
           return { success: false, message: `Failed to delete: ${error}` };
@@ -86,7 +86,7 @@ export function createAgentTools(sandbox: Sandbox) {
       parameters: z.object({
         command: z.string().describe('Shell command to run'),
       }),
-      execute: async ({ command }) => {
+      execute: async ({ command }: { command: string }) => {
         try {
           const result = await sandbox.commands.run(command);
           return {

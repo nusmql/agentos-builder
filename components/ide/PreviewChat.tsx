@@ -2,6 +2,7 @@
 
 import { useRef, useEffect } from 'react';
 import { useChat } from 'ai/react';
+import type { Message } from 'ai';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -46,7 +47,7 @@ export function PreviewChat({ projectId }: PreviewChatProps) {
             </div>
           )}
 
-          {messages.map((message) => (
+          {messages.map((message: Message) => (
             <Card
               key={message.id}
               className={`p-4 ${

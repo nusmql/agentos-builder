@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Sandbox not available' }, { status: 503 });
     }
 
-    const content = await sandbox.filesystem.read(path);
+    const content = await sandbox.files.read(path);
     return NextResponse.json({ content, path });
   } catch (error) {
     console.error('Content API error:', error);

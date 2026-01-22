@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     // Read SKILL.md to understand the skill
     let skillDescription = '';
     try {
-      skillDescription = await sandbox.filesystem.read('SKILL.md');
+      skillDescription = await sandbox.files.read('SKILL.md');
     } catch {
       skillDescription = 'No SKILL.md found';
     }
@@ -34,10 +34,10 @@ export async function POST(req: NextRequest) {
     // Read main script to understand capabilities
     let mainScript = '';
     try {
-      const files = await sandbox.filesystem.list('scripts');
-      const mainFile = files.find(f => f.name === 'main.py' || f.name === 'main.js');
+      const files = await sandbox.files.list('scripts');
+      const mainFile = files.find((f: { name: string }) => f.name === 'main.py' || f.name === 'main.js');
       if (mainFile) {
-        mainScript = await sandbox.filesystem.read(`scripts/${mainFile.name}`);
+        mainScript = await sandbox.files.read(`scripts/${mainFile.name}`);
       }
     } catch {
       // No scripts found
@@ -54,7 +54,7 @@ ${mainScript}
 When the user asks you to do something, simulate what the skill would do based on the code.
 If the skill would need to run Python/JS code, describe what it would output.`;
 
-    const result = streamText({
+    const result = await streamText({
       model: anthropic('claude-3-5-sonnet-20241022'),
       system: systemPrompt,
       messages,

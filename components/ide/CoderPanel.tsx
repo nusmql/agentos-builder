@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useChat } from 'ai/react';
+import type { Message } from 'ai';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -13,6 +14,16 @@ type CoderPanelProps = {
   onFileChange: () => void;
   readOnly?: boolean;
   provider?: 'anthropic' | 'openai';
+};
+
+type ToolInvocation = {
+  toolName: string;
+  state: string;
+  args?: { path?: string; content?: string; command?: string };
+};
+
+type MessageWithTools = Message & {
+  toolInvocations?: ToolInvocation[];
 };
 
 export function CoderPanel({
@@ -28,10 +39,10 @@ export function CoderPanel({
   const { messages, input, setInput, handleSubmit, isLoading, error, reload } = useChat({
     api: '/api/chat',
     body: { projectId, provider },
-    onFinish: (message) => {
+    onFinish: (message: Message) => {
       // Check if any file-modifying tools were used
-      const toolCalls = (message as any).toolInvocations;
-      if (toolCalls?.some((t: any) =>
+      const toolCalls = (message as MessageWithTools).toolInvocations;
+      if (toolCalls?.some((t: ToolInvocation) =>
         ['writeFile', 'createDir', 'deleteFile'].includes(t.toolName)
       )) {
         onFileChange();
@@ -70,7 +81,7 @@ export function CoderPanel({
 
       <ScrollArea className="flex-1 p-3" ref={scrollRef}>
         <div className="space-y-4">
-          {messages.map((message) => (
+          {messages.map((message: Message) => (
             <div key={message.id}>
               {message.role === 'user' ? (
                 <div className="text-sm text-muted-foreground mb-2">
@@ -86,7 +97,7 @@ export function CoderPanel({
                   )}
 
                   {/* Show tool calls */}
-                  {(message as any).toolInvocations?.map((tool: any, i: number) => (
+                  {(message as MessageWithTools).toolInvocations?.map((tool: ToolInvocation, i: number) => (
                     <Card key={i} className="p-2 text-xs">
                       <div className="flex items-center gap-2">
                         <span className={tool.state === 'result' ? 'text-green-500' : 'text-yellow-500'}>
