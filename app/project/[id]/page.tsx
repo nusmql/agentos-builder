@@ -68,6 +68,10 @@ export default function ProjectPage() {
               <span className="text-lg">&lt;</span>
             </Button>
           </Link>
+          {/* Skill Badge */}
+          <span className="bg-blue-600 text-white text-xs font-medium px-2 py-0.5 rounded">
+            skill
+          </span>
           <h1 className="font-semibold truncate max-w-[300px]" title={projectName}>
             {projectName}
           </h1>
