@@ -1,6 +1,6 @@
 import { tool } from 'ai';
 import { z } from 'zod';
-import type { Sandbox } from '@/lib/sandbox/e2b';
+import { Sandbox } from '@e2b/code-interpreter';
 
 export function createAgentTools(sandbox: Sandbox) {
   return {
